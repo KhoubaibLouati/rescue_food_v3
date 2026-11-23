@@ -1,0 +1,96 @@
+<div class="container-page flex justify-center py-12">
+  <div class="card w-full max-w-2xl p-8">
+    <h1 class="text-2xl font-bold text-slate-900">Créer un compte</h1>
+    <p class="mt-1 text-sm text-slate-500">C’est gratuit et ça prend moins de deux minutes.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="mt-6 space-y-5">
+      <!-- Account type -->
+      <fieldset>
+        <legend class="label">Je suis…</legend>
+        <div class="grid gap-3 sm:grid-cols-2">
+          @for (r of roles; track r.value) {
+            <label
+              class="flex cursor-pointer items-center gap-3 rounded-xl border-2 p-4 transition"
+              [class.border-brand-500]="form.controls.role.value === r.value"
+              [class.bg-brand-50]="form.controls.role.value === r.value"
+              [class.border-slate-200]="form.controls.role.value !== r.value"
+            >
+              <input type="radio" class="sr-only" formControlName="role" [value]="r.value" />
+              <span class="text-3xl">{{ r.emoji }}</span>
+              <span>
+                <span class="block font-semibold text-slate-900">{{ r.title }}</span>
+                <span class="block text-xs text-slate-500">{{ r.text }}</span>
+              </span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label class="label" for="name">Nom de l’établissement ou de l’association</label>
+          <input id="name" class="input" formControlName="name" />
+          @if (showError('name')) { <p class="error-text">Le nom est obligatoire.</p> }
+        </div>
+
+        <div>
+          <label class="label" for="email">Email</label>
+          <input id="email" type="email" class="input" formControlName="email" autocomplete="email" />
+          @if (showError('email')) { <p class="error-text">Entrez une adresse email valide.</p> }
+        </div>
+
+        <div>
+          <label class="label" for="password">Mot de passe</label>
+          <input id="password" type="password" class="input" formControlName="password" autocomplete="new-password" />
+          @if (showError('password')) { <p class="error-text">Au moins 6 caractères.</p> }
+        </div>
+
+        <div>
+          <label class="label" for="phone">Téléphone</label>
+          <input id="phone" type="tel" class="input" formControlName="phone" placeholder="+216 20 000 000" />
+          @if (showError('phone')) { <p class="error-text">Numéro invalide (chiffres, espaces et + seulement).</p> }
+        </div>
+
+        <div>
+          <label class="label" for="businessType">
+            {{ form.controls.role.value === 'donor' ? 'Type d’établissement' : 'Domaine d’action' }}
+          </label>
+          <input
+            id="businessType"
+            class="input"
+            formControlName="businessType"
+            [placeholder]="form.controls.role.value === 'donor' ? 'Boulangerie, restaurant...' : 'Aide alimentaire...'"
+          />
+          @if (showError('businessType')) { <p class="error-text">Ce champ est obligatoire.</p> }
+        </div>
+
+        <div>
+          <label class="label" for="city">Ville</label>
+          <input id="city" class="input" formControlName="city" />
+          @if (showError('city')) { <p class="error-text">La ville est obligatoire.</p> }
+        </div>
+
+        <div>
+          <label class="label" for="address">Adresse</label>
+          <input id="address" class="input" formControlName="address" />
+          @if (showError('address')) { <p class="error-text">L’adresse est obligatoire.</p> }
+        </div>
+      </div>
+
+      <p class="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
+        🔒 Votre téléphone et votre adresse ne sont partagés avec l’autre partie qu’après la confirmation d’une réservation.
+      </p>
+
+      @if (error()) {
+        <p class="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{{ error() }}</p>
+      }
+
+      <button type="submit" class="btn btn-primary w-full">Créer mon compte</button>
+    </form>
+
+    <p class="mt-6 text-center text-sm text-slate-500">
+      Déjà inscrit ?
+      <a routerLink="/login" class="font-semibold text-brand-700 hover:underline">Connexion</a>
+    </p>
+  </div>
+</div>

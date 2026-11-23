@@ -1,0 +1,96 @@
+<div class="container-page py-10">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-3xl font-bold text-slate-900">Espace donateur</h1>
+      <p class="text-slate-500">{{ user()?.name }}</p>
+    </div>
+    <a routerLink="/donor/offers/new" class="btn btn-accent">➕ Publier une offre</a>
+  </div>
+
+  <div class="mt-6 grid gap-4 sm:grid-cols-3">
+    <app-stat-card emoji="📦" [value]="counts().activeOffers" label="offres actives" />
+    <app-stat-card emoji="⏳" [value]="counts().pending" label="demandes à traiter" />
+    <app-stat-card emoji="🤝" [value]="counts().collected" label="dons réalisés" />
+  </div>
+
+  <!-- Requests -->
+  <section class="mt-10">
+    <h2 class="text-xl font-bold text-slate-900">Demandes de réservation</h2>
+    <div class="mt-4 grid gap-4 lg:grid-cols-2">
+      @for (r of toHandle(); track r.id) {
+        <app-reservation-card [reservation]="r" viewer="donor">
+          @if (r.status === 'pending') {
+            <button type="button" class="btn btn-primary btn-sm" (click)="confirm(r.id)">✓ Confirmer</button>
+            <button type="button" class="btn btn-outline btn-sm" (click)="refuse(r.id)">Refuser</button>
+          } @else {
+            <button type="button" class="btn btn-primary btn-sm" (click)="collected(r.id)">📦 Marquer comme récupérée</button>
+          }
+        </app-reservation-card>
+      }
+    </div>
+    @if (toHandle().length === 0) {
+      <app-empty-state emoji="📭" title="Aucune demande en cours" text="Les nouvelles demandes des associations apparaîtront ici." />
+    }
+  </section>
+
+  <!-- My offers -->
+  <section class="mt-12">
+    <h2 class="text-xl font-bold text-slate-900">Mes offres</h2>
+    @if (myOffers().length === 0) {
+      <div class="mt-4">
+        <app-empty-state emoji="🥖" title="Vous n’avez pas encore publié d’offre" text="Publiez vos surplus en une minute.">
+          <a routerLink="/donor/offers/new" class="btn btn-accent">Publier ma première offre</a>
+        </app-empty-state>
+      </div>
+    } @else {
+      <div class="card mt-4 overflow-x-auto">
+        <table class="w-full min-w-[640px] text-left text-sm">
+          <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+            <tr>
+              <th class="px-4 py-3">Offre</th>
+              <th class="px-4 py-3">Quantité</th>
+              <th class="px-4 py-3">Date limite</th>
+              <th class="px-4 py-3">État</th>
+              <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (offer of myOffers(); track offer.id) {
+              <tr>
+                <td class="px-4 py-3 font-semibold text-slate-900">
+                  <a [routerLink]="['/offers', offer.id]" class="hover:text-brand-700">{{ offer.title }}</a>
+                </td>
+                <td class="px-4 py-3">{{ offer.availableQuantity }} / {{ offer.totalQuantity }}</td>
+                <td class="px-4 py-3">{{ offer.pickupDeadline | date: 'dd/MM HH:mm' }}</td>
+                <td class="px-4 py-3"><app-status-badge [status]="stateOf(offer)" /></td>
+                <td class="px-4 py-3">
+                  <div class="flex flex-wrap justify-end gap-2">
+                    <a [routerLink]="['/donor/offers', offer.id, 'edit']" class="btn btn-outline btn-sm">Modifier</a>
+                    @if (offer.status !== 'hidden') {
+                      <button type="button" class="btn btn-outline btn-sm" (click)="toggleClosed(offer)">
+                        {{ offer.status === 'open' ? 'Clôturer' : 'Rouvrir' }}
+                      </button>
+                    }
+                    <button type="button" class="btn btn-danger btn-sm" (click)="remove(offer)">Supprimer</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <!-- History -->
+  @if (history().length > 0) {
+    <section class="mt-12">
+      <h2 class="text-xl font-bold text-slate-900">Historique des réservations</h2>
+      <div class="mt-4 grid gap-4 lg:grid-cols-2">
+        @for (r of history(); track r.id) {
+          <app-reservation-card [reservation]="r" viewer="donor" />
+        }
+      </div>
+    </section>
+  }
+</div>

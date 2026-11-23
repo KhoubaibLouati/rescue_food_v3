@@ -1,0 +1,87 @@
+<div class="container-page py-10">
+  <a routerLink="/donor" class="text-sm font-semibold text-brand-700 hover:underline">← Retour à mon espace</a>
+
+  @if (notFound()) {
+    <div class="mt-6">
+      <app-empty-state emoji="🍂" title="Offre introuvable" text="Cette offre n’existe pas ou ne vous appartient pas.">
+        <a routerLink="/donor" class="btn btn-primary">Retour</a>
+      </app-empty-state>
+    </div>
+  } @else {
+    <div class="mt-4 grid gap-8 lg:grid-cols-3">
+      <form [formGroup]="form" (ngSubmit)="submit()" class="card space-y-5 p-6 lg:col-span-2 sm:p-8">
+        <h1 class="text-2xl font-bold text-slate-900">{{ isEdit() ? 'Modifier l’offre' : 'Publier une offre' }}</h1>
+
+        <div>
+          <label class="label" for="title">Titre</label>
+          <input id="title" class="input" formControlName="title" placeholder="Ex : Pain et viennoiseries du jour" />
+          @if (showError('title')) { <p class="error-text">Au moins 3 caractères.</p> }
+        </div>
+
+        <div>
+          <label class="label" for="description">Description</label>
+          <textarea id="description" rows="4" class="input" formControlName="description" placeholder="Que proposez-vous ? Conditions de conservation ?"></textarea>
+          @if (showError('description')) { <p class="error-text">Décrivez votre offre (au moins 10 caractères).</p> }
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="category">Catégorie</label>
+            <select id="category" class="input" formControlName="category">
+              @for (c of categories; track c.value) {
+                <option [value]="c.value">{{ c.emoji }} {{ c.label }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="label" for="totalQuantity">Quantité (portions)</label>
+            <input id="totalQuantity" type="number" min="1" class="input" formControlName="totalQuantity" />
+            @if (showError('totalQuantity')) { <p class="error-text">Entre 1 et 1000 portions.</p> }
+          </div>
+          <div>
+            <label class="label" for="pickupDeadline">À récupérer avant</label>
+            <input id="pickupDeadline" type="datetime-local" class="input" formControlName="pickupDeadline" />
+            @if (form.controls.pickupDeadline.touched && form.controls.pickupDeadline.errors?.['required']) { <p class="error-text">La date limite est obligatoire.</p> }
+            @if (form.controls.pickupDeadline.errors?.['past']) { <p class="error-text">La date limite doit être dans le futur.</p> }
+          </div>
+          <div>
+            <label class="label" for="city">Ville</label>
+            <input id="city" class="input" formControlName="city" />
+            @if (showError('city')) { <p class="error-text">La ville est obligatoire.</p> }
+          </div>
+        </div>
+
+        <div>
+          <label class="label" for="mapsUrl">Lien Google Maps du lieu de retrait (facultatif)</label>
+          <input id="mapsUrl" class="input" formControlName="mapsUrl" placeholder="https://maps.google.com/..." />
+          @if (showError('mapsUrl')) { <p class="error-text">Le lien doit commencer par http:// ou https://</p> }
+          <p class="mt-1 text-xs text-slate-400">Ouvrez Google Maps, cherchez votre adresse, cliquez sur « Partager » puis copiez le lien.</p>
+        </div>
+
+        <div>
+          <label class="label" for="imageUrl">Lien d’une photo (facultatif)</label>
+          <input id="imageUrl" class="input" formControlName="imageUrl" placeholder="https://..." />
+          @if (showError('imageUrl')) { <p class="error-text">Le lien doit commencer par http:// ou https://</p> }
+          <p class="mt-1 text-xs text-slate-400">Le téléversement de photo viendra avec la vraie base de données.</p>
+        </div>
+
+        @if (error()) {
+          <p class="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{{ error() }}</p>
+        }
+
+        <div class="flex gap-3">
+          <button type="submit" class="btn btn-primary">{{ isEdit() ? 'Enregistrer' : 'Publier l’offre' }}</button>
+          <a routerLink="/donor" class="btn btn-outline">Annuler</a>
+        </div>
+      </form>
+
+      <!-- Live preview of the photo -->
+      <aside class="space-y-3">
+        <p class="text-sm font-semibold text-slate-500">Aperçu de la photo</p>
+        <div class="card h-56 overflow-hidden">
+          <app-offer-image [imageUrl]="form.controls.imageUrl.value" [category]="form.controls.category.value" alt="Aperçu" />
+        </div>
+      </aside>
+    </div>
+  }
+</div>

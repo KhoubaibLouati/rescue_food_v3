@@ -1,0 +1,112 @@
+<div class="container-page py-10">
+  <h1 class="text-3xl font-bold text-slate-900">Administration</h1>
+  <p class="text-slate-500">Suivi de la plateforme, utilisateurs et modération.</p>
+
+  <div class="mt-6 flex flex-wrap gap-2">
+    @for (t of tabs; track t.value) {
+      <button
+        type="button"
+        class="btn btn-sm"
+        [class.btn-primary]="tab() === t.value"
+        [class.btn-outline]="tab() !== t.value"
+        (click)="tab.set(t.value)"
+      >{{ t.label }}</button>
+    }
+  </div>
+
+  <!-- ===== Overview ===== -->
+  @if (tab() === 'overview') {
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <app-stat-card emoji="🍽️" [value]="stats().mealsSaved" label="repas sauvés" />
+      <app-stat-card emoji="🤝" [value]="stats().donations" label="dons réalisés" />
+      <app-stat-card emoji="📦" [value]="stats().activeOffers" label="offres actives" />
+      <app-stat-card emoji="⏳" [value]="stats().pendingReservations" label="demandes en attente" />
+      <app-stat-card emoji="🏪" [value]="stats().donors" label="donateurs" />
+      <app-stat-card emoji="❤️" [value]="stats().associations" label="associations" />
+      <app-stat-card emoji="🗂️" [value]="stats().totalOffers" label="offres publiées (total)" />
+    </div>
+
+    <h2 class="mt-10 text-xl font-bold text-slate-900">Dernières réservations</h2>
+    <div class="card mt-4 overflow-x-auto">
+      <table class="w-full min-w-[600px] text-left text-sm">
+        <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+          <tr><th class="px-4 py-3">Offre</th><th class="px-4 py-3">Donateur</th><th class="px-4 py-3">Association</th><th class="px-4 py-3">Qté</th><th class="px-4 py-3">Statut</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (r of recentReservations(); track r.id) {
+            <tr>
+              <td class="px-4 py-3 font-semibold">{{ r.offer.title }}</td>
+              <td class="px-4 py-3">{{ r.donor.name }}</td>
+              <td class="px-4 py-3">{{ r.association.name }}</td>
+              <td class="px-4 py-3">{{ r.quantity }}</td>
+              <td class="px-4 py-3"><app-status-badge [status]="r.status" /></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">Aucune réservation pour le moment.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- ===== Users ===== -->
+  @if (tab() === 'users') {
+    <div class="card mt-6 overflow-x-auto">
+      <table class="w-full min-w-[720px] text-left text-sm">
+        <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+          <tr><th class="px-4 py-3">Nom</th><th class="px-4 py-3">Email</th><th class="px-4 py-3">Rôle</th><th class="px-4 py-3">Ville</th><th class="px-4 py-3">Inscrit le</th><th class="px-4 py-3">Compte</th><th class="px-4 py-3 text-right">Action</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (u of users(); track u.id) {
+            <tr>
+              <td class="px-4 py-3 font-semibold">{{ u.name }}</td>
+              <td class="px-4 py-3">{{ u.email }}</td>
+              <td class="px-4 py-3">{{ roleLabels[u.role] }}</td>
+              <td class="px-4 py-3">{{ u.city }}</td>
+              <td class="px-4 py-3">{{ u.createdAt | date: 'dd/MM/yyyy' }}</td>
+              <td class="px-4 py-3">
+                <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" [class]="u.active ? 'bg-brand-100 text-brand-800' : 'bg-red-100 text-red-800'">
+                  {{ u.active ? 'Actif' : 'Désactivé' }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right">
+                @if (u.role !== 'admin') {
+                  <button type="button" class="btn btn-sm" [class.btn-danger]="u.active" [class.btn-primary]="!u.active" (click)="toggleUser(u)">
+                    {{ u.active ? 'Désactiver' : 'Réactiver' }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- ===== Offers (moderation) ===== -->
+  @if (tab() === 'offers') {
+    <div class="card mt-6 overflow-x-auto">
+      <table class="w-full min-w-[720px] text-left text-sm">
+        <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+          <tr><th class="px-4 py-3">Offre</th><th class="px-4 py-3">Donateur</th><th class="px-4 py-3">Quantité</th><th class="px-4 py-3">Date limite</th><th class="px-4 py-3">État</th><th class="px-4 py-3 text-right">Modération</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (o of offers(); track o.id) {
+            <tr>
+              <td class="px-4 py-3 font-semibold"><a [routerLink]="['/offers', o.id]" class="hover:text-brand-700">{{ o.title }}</a></td>
+              <td class="px-4 py-3">{{ donorName(o) }}</td>
+              <td class="px-4 py-3">{{ o.availableQuantity }} / {{ o.totalQuantity }}</td>
+              <td class="px-4 py-3">{{ o.pickupDeadline | date: 'dd/MM HH:mm' }}</td>
+              <td class="px-4 py-3"><app-status-badge [status]="stateOf(o)" /></td>
+              <td class="px-4 py-3 text-right">
+                <button type="button" class="btn btn-sm" [class.btn-danger]="o.status !== 'hidden'" [class.btn-primary]="o.status === 'hidden'" (click)="toggleHidden(o)">
+                  {{ o.status === 'hidden' ? 'Afficher' : 'Masquer' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

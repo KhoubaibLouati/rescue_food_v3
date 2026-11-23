@@ -1,0 +1,45 @@
+<div class="container-page py-10">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-3xl font-bold text-slate-900">Mes réservations</h1>
+      <p class="text-slate-500">{{ user()?.name }}</p>
+    </div>
+    <a routerLink="/offers" class="btn btn-primary">🔎 Trouver des offres</a>
+  </div>
+
+  <div class="mt-6 grid gap-4 sm:grid-cols-3">
+    <app-stat-card emoji="⏳" [value]="counts().pending" label="en attente" />
+    <app-stat-card emoji="✅" [value]="counts().confirmed" label="confirmées (à récupérer)" />
+    <app-stat-card emoji="🤝" [value]="counts().collected" label="récupérées" />
+  </div>
+
+  <div class="mt-8 flex gap-2">
+    @for (f of filters; track f.value) {
+      <button
+        type="button"
+        class="btn btn-sm"
+        [class.btn-primary]="filter() === f.value"
+        [class.btn-outline]="filter() !== f.value"
+        (click)="filter.set(f.value)"
+      >{{ f.label }}</button>
+    }
+  </div>
+
+  <div class="mt-4 grid gap-4 lg:grid-cols-2">
+    @for (r of shown(); track r.id) {
+      <app-reservation-card [reservation]="r" viewer="association">
+        @if (r.status === 'pending' || r.status === 'confirmed') {
+          <button type="button" class="btn btn-outline btn-sm" (click)="cancel(r.id)">Annuler la réservation</button>
+        }
+      </app-reservation-card>
+    }
+  </div>
+
+  @if (shown().length === 0) {
+    <div class="mt-4">
+      <app-empty-state emoji="🛒" title="Aucune réservation ici" text="Parcourez les offres et réservez ce dont vos bénéficiaires ont besoin.">
+        <a routerLink="/offers" class="btn btn-primary">Voir les offres</a>
+      </app-empty-state>
+    </div>
+  }
+</div>

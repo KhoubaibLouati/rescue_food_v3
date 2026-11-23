@@ -1,0 +1,35 @@
+<header class="sticky top-0 z-40 border-b border-brand-100 bg-white/90 backdrop-blur">
+  <div class="container-page flex h-16 items-center justify-between">
+    <a routerLink="/" class="flex items-center gap-2 font-display text-xl font-bold text-brand-700" (click)="closeMenu()">
+      <span class="text-2xl">🌿</span> Food Rescue
+    </a>
+
+    <!-- Menu button (phones) -->
+    <button
+      type="button"
+      class="rounded-lg p-2 text-2xl md:hidden"
+      aria-label="Ouvrir le menu"
+      (click)="toggleMenu()"
+    >
+      {{ menuOpen() ? '✕' : '☰' }}
+    </button>
+
+    <nav
+      class="absolute left-0 right-0 top-16 flex-col gap-1 border-b border-brand-100 bg-white p-4 shadow-lg md:static md:flex md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0 md:shadow-none"
+      [class.flex]="menuOpen()"
+      [class.hidden]="!menuOpen()"
+    >
+      <a routerLink="/" routerLinkActive="bg-brand-100 text-brand-800" [routerLinkActiveOptions]="{ exact: true }" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50" (click)="closeMenu()">Accueil</a>
+      <a routerLink="/offers" routerLinkActive="bg-brand-100 text-brand-800" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50" (click)="closeMenu()">Offres</a>
+
+      @if (user(); as u) {
+        <a [routerLink]="spaceLink()" routerLinkActive="bg-brand-100 text-brand-800" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50" (click)="closeMenu()">{{ spaceLabel() }}</a>
+        <a routerLink="/profile" routerLinkActive="bg-brand-100 text-brand-800" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50" (click)="closeMenu()">👤 {{ u.name }}</a>
+        <button type="button" class="btn btn-outline btn-sm md:ml-2" (click)="logout()">Déconnexion</button>
+      } @else {
+        <a routerLink="/login" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50" (click)="closeMenu()">Connexion</a>
+        <a routerLink="/register" class="btn btn-primary btn-sm md:ml-2" (click)="closeMenu()">Inscription</a>
+      }
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,53 @@
+<div class="container-page py-10">
+  <h1 class="text-3xl font-bold text-slate-900">Offres disponibles</h1>
+  <p class="mt-1 text-slate-500">Des produits encore bons, à récupérer gratuitement près de chez vous.</p>
+
+  <!-- Filters -->
+  <div class="card mt-6 grid gap-3 p-4 md:grid-cols-4">
+    <div class="md:col-span-2">
+      <label class="label" for="search">Rechercher</label>
+      <input id="search" class="input" placeholder="Pain, légumes, nom du commerce…" [(ngModel)]="search" />
+    </div>
+    <div>
+      <label class="label" for="category">Catégorie</label>
+      <select id="category" class="input" [(ngModel)]="category">
+        <option value="">Toutes</option>
+        @for (c of categories; track c.value) {
+          <option [value]="c.value">{{ c.emoji }} {{ c.label }}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label class="label" for="city">Ville</label>
+      <select id="city" class="input" [(ngModel)]="city">
+        <option value="">Toutes</option>
+        @for (c of cities(); track c) {
+          <option [value]="c">{{ c }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="mt-4 flex items-center justify-between text-sm text-slate-500">
+    <p><strong class="text-slate-800">{{ filtered().length }}</strong> offre(s) trouvée(s)</p>
+    @if (hasFilters()) {
+      <button type="button" class="font-semibold text-brand-700 hover:underline" (click)="clearFilters()">Effacer les filtres</button>
+    }
+  </div>
+
+  <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    @for (offer of filtered(); track offer.id) {
+      <app-offer-card [offer]="offer" />
+    }
+  </div>
+
+  @if (filtered().length === 0) {
+    <div class="mt-4">
+      <app-empty-state
+        emoji="🔍"
+        title="Aucune offre ne correspond"
+        text="Essayez d’autres mots ou retirez un filtre. De nouvelles offres arrivent chaque jour."
+      />
+    </div>
+  }
+</div>
