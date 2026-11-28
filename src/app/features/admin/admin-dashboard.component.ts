@@ -13,12 +13,13 @@ import { offerState } from '../../core/utils/offer.utils';
 import { ROLE_LABELS } from '../../core/utils/user.utils';
 import { StatCardComponent } from '../../shared/components/stat-card.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
+import { PageBackgroundComponent } from '../../shared/components/page-background.component';
 
 type Tab = 'overview' | 'users' | 'offers';
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [DatePipe, RouterLink, StatCardComponent, StatusBadgeComponent],
+  imports: [DatePipe, RouterLink, StatCardComponent, StatusBadgeComponent, PageBackgroundComponent],
   templateUrl: './admin-dashboard.component.html',
 })
 export class AdminDashboardComponent {

@@ -3,10 +3,11 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ROLE_LABELS } from '../../core/utils/user.utils';
+import { PageBackgroundComponent } from '../../shared/components/page-background.component';
 
 @Component({
   selector: 'app-profile',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule,PageBackgroundComponent ],
   templateUrl: './profile.component.html',
 })
 export class ProfileComponent {

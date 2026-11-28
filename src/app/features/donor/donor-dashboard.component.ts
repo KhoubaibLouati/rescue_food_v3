@@ -12,6 +12,8 @@ import { EmptyStateComponent } from '../../shared/components/empty-state.compone
 import { ReservationCardComponent } from '../../shared/components/reservation-card.component';
 import { StatCardComponent } from '../../shared/components/stat-card.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
+import { PageBackgroundComponent } from '../../shared/components/page-background.component';
+
 
 @Component({
   selector: 'app-donor-dashboard',
@@ -22,6 +24,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
     ReservationCardComponent,
     StatCardComponent,
     StatusBadgeComponent,
+    PageBackgroundComponent
   ],
   templateUrl: './donor-dashboard.component.html',
 })

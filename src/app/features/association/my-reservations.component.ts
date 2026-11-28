@@ -6,12 +6,13 @@ import { ToastService } from '../../core/services/toast.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { ReservationCardComponent } from '../../shared/components/reservation-card.component';
 import { StatCardComponent } from '../../shared/components/stat-card.component';
+import { PageBackgroundComponent } from '../../shared/components/page-background.component';
 
 type Filter = 'all' | 'active' | 'done';
 
 @Component({
   selector: 'app-my-reservations',
-  imports: [RouterLink, EmptyStateComponent, ReservationCardComponent, StatCardComponent],
+  imports: [RouterLink, EmptyStateComponent, ReservationCardComponent, StatCardComponent, PageBackgroundComponent],
   templateUrl: './my-reservations.component.html',
 })
 export class MyReservationsComponent {

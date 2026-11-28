@@ -1,46 +1,53 @@
-<div class="container-page flex justify-center py-12">
-  <div class="w-full max-w-md">
-    <div class="card p-8">
-      <h1 class="text-2xl font-bold text-slate-900">Connexion</h1>
-      <p class="mt-1 text-sm text-slate-500">Content de vous revoir 👋</p>
+<div class="relative -mb-16 min-h-[calc(100vh-4rem)] overflow-hidden">
+  <img src="images/login_image_background2.jpg" alt="login_image_background.jpg"
+    class="absolute inset-0 h-full w-full object-cover" />
+<div class="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-white to-transparent"></div>
 
-      <form [formGroup]="form" (ngSubmit)="submit()" class="mt-6 space-y-4">
-        <div>
-          <label class="label" for="email">Email</label>
-          <input id="email" type="email" class="input" formControlName="email" autocomplete="email" />
-          @if (form.controls.email.touched && form.controls.email.invalid) {
+  <div class="container-page relative flex min-h-[calc(100vh-4rem)] items-center py-12">
+    <div class="w-full max-w-md">
+      <div class="card p-8">
+        <h1 class="text-2xl font-bold text-slate-900">Connexion</h1>
+        <p class="mt-1 text-sm text-slate-500">Content de vous revoir 👋</p>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" class="mt-6 space-y-4">
+          <div>
+            <label class="label" for="email">Email</label>
+            <input id="email" type="email" class="input" formControlName="email" autocomplete="email" />
+            @if (form.controls.email.touched && form.controls.email.invalid) {
             <p class="error-text">Entrez une adresse email valide.</p>
-          }
-        </div>
-        <div>
-          <label class="label" for="password">Mot de passe</label>
-          <input id="password" type="password" class="input" formControlName="password" autocomplete="current-password" />
-          @if (form.controls.password.touched && form.controls.password.invalid) {
+            }
+          </div>
+          <div>
+            <label class="label" for="password">Mot de passe</label>
+            <input id="password" type="password" class="input" formControlName="password"
+              autocomplete="current-password" />
+            @if (form.controls.password.touched && form.controls.password.invalid) {
             <p class="error-text">Le mot de passe est obligatoire.</p>
+            }
+          </div>
+
+          @if (error()) {
+          <p class="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{{ error() }}</p>
+          }
+
+          <button type="submit" class="btn btn-primary w-full">Se connecter</button>
+        </form>
+
+        <p class="mt-6 text-center text-sm text-slate-500">
+          Pas encore de compte ?
+          <a routerLink="/register" class="font-semibold text-brand-700 hover:underline">Inscription</a>
+        </p>
+      </div>
+
+      <!-- Demo helper (fake data only) -->
+      <div class="mt-4 rounded-2xl border border-dashed border-sun-400 bg-sun-50 p-4 text-sm">
+        <p class="font-semibold text-sun-600">Mode démonstration</p>
+        <p class="text-slate-600">Cliquez pour remplir le formulaire avec un compte d’essai :</p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          @for (account of demoAccounts; track account.email) {
+          <button type="button" class="btn btn-outline btn-sm" (click)="fillDemo(account)">{{ account.label }}</button>
           }
         </div>
-
-        @if (error()) {
-          <p class="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{{ error() }}</p>
-        }
-
-        <button type="submit" class="btn btn-primary w-full">Se connecter</button>
-      </form>
-
-      <p class="mt-6 text-center text-sm text-slate-500">
-        Pas encore de compte ?
-        <a routerLink="/register" class="font-semibold text-brand-700 hover:underline">Inscription</a>
-      </p>
-    </div>
-
-    <!-- Demo helper (fake data only) -->
-    <div class="mt-4 rounded-2xl border border-dashed border-sun-400 bg-sun-50 p-4 text-sm">
-      <p class="font-semibold text-sun-600">Mode démonstration</p>
-      <p class="text-slate-600">Cliquez pour remplir le formulaire avec un compte d’essai :</p>
-      <div class="mt-2 flex flex-wrap gap-2">
-        @for (account of demoAccounts; track account.email) {
-          <button type="button" class="btn btn-outline btn-sm" (click)="fillDemo(account)">{{ account.label }}</button>
-        }
       </div>
     </div>
   </div>
