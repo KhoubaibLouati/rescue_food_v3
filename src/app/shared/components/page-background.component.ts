@@ -11,5 +11,5 @@ import { Component, input } from '@angular/core';
   `,
 })
 export class PageBackgroundComponent {
-  readonly image = input('images/profile_editing_background.jpg');
+  readonly image = input('images/offer_background_image2jpg.jpg');
 }
