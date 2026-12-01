@@ -1,34 +1,65 @@
-<header class="sticky top-0 z-40 border-b border-brand-100 bg-white/90 backdrop-blur">
+<header class="sticky top-0 z-40 border-b border-brand-100 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
   <div class="container-page flex h-16 items-center justify-between">
     <a routerLink="/" class="flex items-center gap-2 font-display text-xl font-bold text-brand-700" (click)="closeMenu()">
       <span class="text-2xl">🌿</span> Food Rescue
     </a>
 
-    <!-- Menu button (phones) -->
-    <button
-      type="button"
-      class="rounded-lg p-2 text-2xl md:hidden"
-      aria-label="Ouvrir le menu"
-      (click)="toggleMenu()"
-    >
-      {{ menuOpen() ? '✕' : '☰' }}
-    </button>
+    <div class="flex items-center gap-2 md:order-last">
+      <button
+        type="button"
+        class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-lg text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+        [attr.aria-label]="preferences.theme() === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'"
+        [title]="preferences.theme() === 'dark' ? 'Mode clair' : 'Mode sombre'"
+        (click)="toggleTheme()"
+      >
+        {{ preferences.theme() === 'dark' ? '☀️' : '🌙' }}
+      </button>
+
+      <div class="flex overflow-hidden rounded-lg border border-slate-200 bg-white text-xs font-bold shadow-sm dark:border-slate-700 dark:bg-slate-900" aria-label="Choisir la langue">
+        <button
+          type="button"
+          class="px-2 py-2"
+          [class.bg-brand-600]="preferences.language() === 'fr'"
+          [class.text-white]="preferences.language() === 'fr'"
+          [class.text-slate-600]="preferences.language() !== 'fr'"
+          (click)="setLanguage('fr')"
+        >FR</button>
+        <button
+          type="button"
+          class="px-2 py-2"
+          [class.bg-brand-600]="preferences.language() === 'en'"
+          [class.text-white]="preferences.language() === 'en'"
+          [class.text-slate-600]="preferences.language() !== 'en'"
+          (click)="setLanguage('en')"
+        >EN</button>
+      </div>
+
+      <!-- Menu button (phones) -->
+      <button
+        type="button"
+        class="rounded-lg p-2 text-2xl md:hidden"
+        aria-label="Ouvrir le menu"
+        (click)="toggleMenu()"
+      >
+        {{ menuOpen() ? '✕' : '☰' }}
+      </button>
+    </div>
 
     <nav
-      class="absolute left-0 right-0 top-16 flex-col gap-1 border-b border-brand-100 bg-white p-4 shadow-lg md:static md:flex md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0 md:shadow-none"
+      class="absolute left-0 right-0 top-16 flex-col gap-1 border-b border-brand-100 bg-white p-4 shadow-lg dark:border-slate-800 dark:bg-slate-950 md:static md:flex md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0 md:shadow-none"
       [class.flex]="menuOpen()"
       [class.hidden]="!menuOpen()"
     >
-      <a routerLink="/" routerLinkActive="bg-brand-100 text-brand-800" [routerLinkActiveOptions]="{ exact: true }" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50" (click)="closeMenu()">Accueil</a>
-      <a routerLink="/offers" routerLinkActive="bg-brand-100 text-brand-800" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50" (click)="closeMenu()">Offres</a>
+      <a routerLink="/" routerLinkActive="bg-brand-100 text-brand-800" [routerLinkActiveOptions]="{ exact: true }" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50 dark:text-slate-300 dark:hover:bg-slate-800" (click)="closeMenu()">{{ preferences.language() === 'fr' ? 'Accueil' : 'Home' }}</a>
+      <a routerLink="/offers" routerLinkActive="bg-brand-100 text-brand-800" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50 dark:text-slate-300 dark:hover:bg-slate-800" (click)="closeMenu()">{{ preferences.language() === 'fr' ? 'Offres' : 'Offers' }}</a>
 
       @if (user(); as u) {
-        <a [routerLink]="spaceLink()" routerLinkActive="bg-brand-100 text-brand-800" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50" (click)="closeMenu()">{{ spaceLabel() }}</a>
-        <a routerLink="/profile" routerLinkActive="bg-brand-100 text-brand-800" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50" (click)="closeMenu()">👤 {{ u.name }}</a>
-        <button type="button" class="btn btn-outline btn-sm md:ml-2" (click)="logout()">Déconnexion</button>
+        <a [routerLink]="spaceLink()" routerLinkActive="bg-brand-100 text-brand-800" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50 dark:text-slate-300 dark:hover:bg-slate-800" (click)="closeMenu()">{{ preferences.language() === 'fr' ? spaceLabel() : 'My space' }}</a>
+        <a routerLink="/profile" routerLinkActive="bg-brand-100 text-brand-800" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50 dark:text-slate-300 dark:hover:bg-slate-800" (click)="closeMenu()">👤 {{ u.name }}</a>
+        <button type="button" class="btn btn-outline btn-sm md:ml-2" (click)="logout()">{{ preferences.language() === 'fr' ? 'Déconnexion' : 'Log out' }}</button>
       } @else {
-        <a routerLink="/login" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50" (click)="closeMenu()">Connexion</a>
-        <a routerLink="/register" class="btn btn-primary btn-sm md:ml-2" (click)="closeMenu()">Inscription</a>
+        <a routerLink="/login" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50 dark:text-slate-300 dark:hover:bg-slate-800" (click)="closeMenu()">{{ preferences.language() === 'fr' ? 'Connexion' : 'Log in' }}</a>
+        <a routerLink="/register" class="btn btn-primary btn-sm md:ml-2" (click)="closeMenu()">{{ preferences.language() === 'fr' ? 'Inscription' : 'Sign up' }}</a>
       }
     </nav>
   </div>

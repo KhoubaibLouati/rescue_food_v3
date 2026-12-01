@@ -22,8 +22,8 @@ import { OfferImageComponent } from './offer-image.component';
         </span>
       </div>
       <div class="flex flex-1 flex-col gap-2 p-4">
-        <h3 class="font-display text-base font-semibold text-slate-900 group-hover:text-brand-700">{{ offer().title }}</h3>
-        <p class="text-sm text-slate-500">{{ donorName() }} · 📍 {{ offer().city }}</p>
+        <h3 class="font-display text-base font-semibold text-slate-900 group-hover:text-brand-700 dark:text-white">{{ offer().title }}</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400">{{ donorName() }} · 📍 {{ offer().city }}</p>
         <div class="mt-auto flex items-center justify-between pt-2 text-sm">
           <span class="rounded-full bg-brand-100 px-2.5 py-1 font-semibold text-brand-800">
             {{ offer().availableQuantity }} portions
