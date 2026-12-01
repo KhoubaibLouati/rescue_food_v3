@@ -5,10 +5,10 @@ import { Component, input } from '@angular/core';
   selector: 'app-stat-card',
   template: `
     <div class="card flex items-center gap-4 p-5">
-      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-100 text-2xl">{{ emoji() }}</div>
+      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-100 text-2xl dark:bg-brand-900">{{ emoji() }}</div>
       <div>
-        <p class="font-display text-2xl font-bold text-slate-900">{{ value() }}</p>
-        <p class="text-sm text-slate-500">{{ label() }}</p>
+        <p class="font-display text-2xl font-bold text-slate-900 dark:text-white">{{ value() }}</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400">{{ label() }}</p>
       </div>
     </div>
   `,

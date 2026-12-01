@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------- Brand colors and fonts (change them here, the whole site follows) ---------- */
 @theme {
@@ -37,6 +38,16 @@
   h3,
   .font-display {
     font-family: var(--font-display);
+  }
+
+  .dark body {
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+
+  .dark .card {
+    border-color: #334155;
+    background: #1e293b;
   }
 }
 

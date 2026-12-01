@@ -5,14 +5,17 @@ import { OfferService } from '../../core/services/offer.service';
 import { CATEGORY_LIST } from '../../core/utils/offer.utils';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { OfferCardComponent } from '../../shared/components/offer-card.component';
+import { PreferencesService } from '../../core/services/preferences.service';
+import { PageBackgroundComponent } from '../../shared/components/page-background.component';
 
 @Component({
   selector: 'app-offers-list',
-  imports: [FormsModule, OfferCardComponent, EmptyStateComponent],
+  imports: [FormsModule, OfferCardComponent, EmptyStateComponent, PageBackgroundComponent],
   templateUrl: './offers-list.component.html',
 })
 export class OffersListComponent {
   private offers = inject(OfferService);
+  protected readonly preferences = inject(PreferencesService);
 
   // The three filters. "" means "no filter".
   protected readonly search = signal('');

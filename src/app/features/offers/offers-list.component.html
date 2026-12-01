@@ -1,6 +1,19 @@
+<app-page-background image="images/offer_background_image.jpg">
 <div class="container-page py-10">
-  <h1 class="text-3xl font-bold text-slate-900">Offres disponibles</h1>
-  <p class="mt-1 text-slate-500">Des produits encore bons, à récupérer gratuitement près de chez vous.</p>
+  <section class="relative isolate mb-8 flex min-h-56 items-end overflow-hidden rounded-3xl shadow-lg">
+    <img
+      class="absolute inset-0 -z-20 h-full w-full object-cover"
+      src="/images/offer_background_image.jpg"
+      alt="Des bénévoles préparent des dons alimentaires"
+    />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/85 via-slate-900/55 to-slate-900/10"></div>
+    <div class="p-8 text-white md:p-10">
+      <h1 class="text-3xl font-bold md:text-4xl">{{ preferences.language() === 'fr' ? 'Offres disponibles' : 'Available offers' }}</h1>
+      <p class="mt-2 max-w-xl text-white/90">
+        {{ preferences.language() === 'fr' ? 'Des produits encore bons, à récupérer gratuitement près de chez vous.' : 'Good food, free to collect near you.' }}
+      </p>
+    </div>
+  </section>
 
   <!-- Filters -->
   <div class="card mt-6 grid gap-3 p-4 md:grid-cols-4">
@@ -51,3 +64,4 @@
     </div>
   }
 </div>
+</app-page-background>
