@@ -3,6 +3,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
+import { DEMO_ACCOUNTS } from '../../core/data/demo-accounts';
+import { DemoAccountInput } from '../../core/services/demo-account.service';
 
 @Component({
   selector: 'app-login',
@@ -17,6 +19,8 @@ export class LoginComponent {
   private toast = inject(ToastService);
 
   protected readonly error = signal('');
+  protected readonly demoAccounts = DEMO_ACCOUNTS;
+  protected readonly demoLoginInProgress = signal(false);
 
   protected readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -38,5 +42,23 @@ export class LoginComponent {
     // Go back to the page the visitor wanted, or to his own space.
     const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
     this.router.navigateByUrl(returnUrl ?? this.auth.homeRoute(this.auth.role()));
+  }
+
+  protected async loginAsDemo(account: DemoAccountInput): Promise<void> {
+    this.error.set('');
+    this.demoLoginInProgress.set(true);
+    try {
+      const result = await this.auth.login(account.email, account.password);
+      if (!result.ok) {
+        this.error.set(
+          `Connexion démo impossible. Si les comptes n’ont pas encore été créés, connectez-vous avec votre admin puis allez dans Administration → Utilisateurs et cliquez sur « Créer les 3 comptes ». ${result.error ?? ''}`,
+        );
+        return;
+      }
+      this.toast.success(`Connecté comme ${account.name}.`);
+      await this.router.navigateByUrl(this.auth.homeRoute(this.auth.role()));
+    } finally {
+      this.demoLoginInProgress.set(false);
+    }
   }
 }

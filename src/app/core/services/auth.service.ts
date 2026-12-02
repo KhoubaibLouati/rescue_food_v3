@@ -91,6 +91,20 @@ export class AuthService {
     return success();
   }
 
+  async requestPasswordReset(email: string): Promise<ActionResult> {
+    const { error } = await this.supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) return failure(error.message);
+    return success();
+  }
+
+  async updatePassword(password: string): Promise<ActionResult> {
+    const { error } = await this.supabase.auth.updateUser({ password });
+    if (error) return failure(error.message);
+    return success();
+  }
+
   async updateProfile(data: ProfileData): Promise<ActionResult> {
     const user = this.currentUser();
     if (!user) return failure('Vous devez être connecté.');

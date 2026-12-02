@@ -60,6 +60,34 @@
 
   <!-- ===== Users ===== -->
   @if (tab() === 'users') {
+    <section class="card mt-6 p-5">
+      <h2 class="text-xl font-bold text-slate-900">Créer les comptes de démonstration</h2>
+      <p class="mt-1 text-sm text-slate-600">
+        Crée les trois comptes de présentation, pré-confirmés et prêts à utiliser avec les boutons de connexion.
+        Ces identifiants sont publics : utilise-les uniquement avec des données de démonstration.
+      </p>
+      <div class="mt-4 grid gap-3 lg:grid-cols-3">
+        @for (account of demoAccounts; track account.role) {
+          <div class="rounded-xl border border-slate-200 p-4">
+            <p class="font-semibold text-slate-800">{{ roleLabels[account.role] }}</p>
+            <p class="mt-2 break-all text-sm text-slate-600">{{ account.email }}</p>
+            <p class="mt-1 break-all font-mono text-xs text-slate-500">{{ account.password }}</p>
+          </div>
+        }
+      </div>
+      <div class="mt-4">
+        @if (demoAccountError()) {
+          <p class="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{{ demoAccountError() }}</p>
+        }
+        @if (demoAccountSuccess()) {
+          <p class="rounded-lg bg-brand-50 p-3 text-sm text-brand-800" role="status">{{ demoAccountSuccess() }}</p>
+        }
+        <button type="button" class="btn btn-primary" [disabled]="creatingDemoAccounts()" (click)="createDemoAccounts()">
+          {{ creatingDemoAccounts() ? 'Création en cours…' : 'Créer les 3 comptes de démonstration' }}
+        </button>
+      </div>
+    </section>
+
     <div class="card mt-6 overflow-x-auto">
       <table class="w-full min-w-[720px] text-left text-sm">
         <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">

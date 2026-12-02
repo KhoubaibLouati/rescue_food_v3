@@ -139,7 +139,19 @@ Before starting, configure `supabaseUrl` and the browser-safe publishable key in
 
 ## Supabase requirements
 
-The configured project must contain the `profiles`, `offers`, and `reservations` tables, the required triggers and functions (`handle_new_user`, `my_role`, `is_admin`, `reserve_offer`, `refuse_reservation`, `cancel_reservation`, and `reservation_contact`), and RLS policies for every operation. Reservation functions must validate roles and permissions server-side. The Angular client calls these functions and reads/writes tables; it is not a substitute for database authorization.
+The configured project must contain the `profiles`, `offers`, and `reservations` tables, the required triggers and functions (`handle_new_user`, `my_role`, `is_admin`, `reserve_offer`, `refuse_reservation`, `cancel_reservation`, `reservation_contact`, and `get_public_user_counts`), and RLS policies for every operation. Reservation functions must validate roles and permissions server-side. The Angular client calls these functions and reads/writes tables; it is not a substitute for database authorization.
+
+### Create presentation accounts
+
+The admin dashboard's **Utilisateurs** tab includes a button to create one admin, one donor, and one association account without deleting existing data. The login page then provides quick-login buttons for those same accounts. Their credentials are deliberately visible in the frontend for the school presentation; use only with demo data, never in production. The button calls `supabase/functions/create-demo-accounts`, which only accepts requests from an active admin. Deploy the function once from the repository root:
+
+```bash
+npx supabase login
+npx supabase link --project-ref xextuotkztetbvsmzihg
+npx supabase functions deploy create-demo-accounts
+```
+
+Supabase provides the function's service-role secret in its server environment; never copy it into Angular or the repository. Then sign in as your existing admin, open **Administration → Utilisateurs**, and select **Créer les 3 comptes de démonstration**. The emails are pre-confirmed for the presentation. Their email addresses and passwords are listed on that page and beside the quick-login buttons.
 
 ## Ideas for next steps
 

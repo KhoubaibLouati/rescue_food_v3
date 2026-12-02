@@ -1,8 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { SupabaseService } from './supabase.service';
 
-interface StatsUserRow {
-  role: 'donor' | 'association' | 'admin';
+interface StatsUserCounts {
+  donors: number;
+  associations: number;
 }
 
 interface StatsOfferRow {
@@ -35,7 +36,10 @@ export class StatsService {
 
   async refresh(): Promise<void> {
     const [usersResult, offersResult, reservationsResult] = await Promise.all([
-      this.supabase.from('profiles').select('role').returns<StatsUserRow[]>(),
+      this.supabase
+        .rpc('get_public_user_counts')
+        .single()
+        .overrideTypes<StatsUserCounts, { merge: false }>(),
       this.supabase
         .from('offers')
         .select('status,available_quantity,pickup_deadline')
@@ -50,18 +54,18 @@ export class StatsService {
       return;
     }
 
-    const users = usersResult.data;
+    const userCounts = usersResult.data;
     const offers = offersResult.data;
     const reservations = reservationsResult.data;
-    if (!users || !offers || !reservations) {
+    if (!userCounts || !offers || !reservations) {
       this.stats.set(null);
       this.error.set('Statistiques indisponibles : réponse vide de la base de données.');
       return;
     }
     const collected = reservations.filter((reservation) => reservation.status === 'collected');
     this.stats.set({
-      donors: users.filter((user) => user.role === 'donor').length,
-      associations: users.filter((user) => user.role === 'association').length,
+      donors: userCounts.donors,
+      associations: userCounts.associations,
       totalOffers: offers.length,
       activeOffers: offers.filter(
         (offer) =>
