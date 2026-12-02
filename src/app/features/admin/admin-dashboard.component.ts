@@ -2,8 +2,10 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ActionResult } from '../../core/models/action-result.model';
+import { DEMO_ACCOUNTS } from '../../core/data/demo-accounts';
 import { Offer } from '../../core/models/offer.model';
 import { User } from '../../core/models/user.model';
+import { DemoAccountService } from '../../core/services/demo-account.service';
 import { OfferService } from '../../core/services/offer.service';
 import { ReservationService } from '../../core/services/reservation.service';
 import { StatsService } from '../../core/services/stats.service';
@@ -26,13 +28,18 @@ export class AdminDashboardComponent implements OnInit {
   private userService = inject(UserService);
   private offerService = inject(OfferService);
   private reservationService = inject(ReservationService);
+  private demoAccountService = inject(DemoAccountService);
   private toast = inject(ToastService);
 
   private readonly statsService = inject(StatsService);
   protected readonly stats = this.statsService.stats;
   protected readonly statsError = this.statsService.error;
   protected readonly loadError = signal('');
+  protected readonly demoAccountError = signal('');
+  protected readonly demoAccountSuccess = signal('');
+  protected readonly creatingDemoAccounts = signal(false);
   protected readonly roleLabels = ROLE_LABELS;
+  protected readonly demoAccounts = DEMO_ACCOUNTS;
 
   protected readonly tab = signal<Tab>('overview');
   protected readonly tabs: { value: Tab; label: string }[] = [
@@ -45,7 +52,6 @@ export class AdminDashboardComponent implements OnInit {
   protected readonly users = computed(() => this.userService.all());
   protected readonly offers = computed(() => this.offerService.all());
   protected readonly recentReservations = computed(() => this.reservationService.details().slice(0, 6));
-
   async ngOnInit(): Promise<void> {
     try {
       await Promise.all([
@@ -76,6 +82,23 @@ export class AdminDashboardComponent implements OnInit {
   protected async toggleHidden(offer: Offer): Promise<void> {
     const hiding = offer.status !== 'hidden';
     this.notify(await this.offerService.setHidden(offer.id, hiding), hiding ? 'Offre masquée.' : 'Offre de nouveau visible.');
+  }
+
+  protected async createDemoAccounts(): Promise<void> {
+    this.demoAccountError.set('');
+    this.demoAccountSuccess.set('');
+    this.creatingDemoAccounts.set(true);
+    try {
+      const accounts = await this.demoAccountService.create([...DEMO_ACCOUNTS]);
+      this.demoAccountSuccess.set(
+        `Comptes créés : ${accounts.map((account) => `${this.roleLabels[account.role]} (${account.email})`).join(', ')}`,
+      );
+      await Promise.all([this.userService.loadAll(), this.statsService.refresh()]);
+    } catch (error) {
+      this.demoAccountError.set(error instanceof Error ? error.message : 'Impossible de créer les comptes de démonstration.');
+    } finally {
+      this.creatingDemoAccounts.set(false);
+    }
   }
 
   private notify(result: ActionResult, successMessage: string): void {

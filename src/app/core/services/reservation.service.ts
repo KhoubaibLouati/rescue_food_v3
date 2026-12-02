@@ -110,9 +110,7 @@ export class ReservationService {
     if (column && value) query = query.eq(column, value);
     const { data, error } = await query.order('created_at', { ascending: false }).returns<ReservationDetailsRow[]>();
     if (error) throw new Error(`Impossible de charger les réservations : ${error.message}`);
-    const details = data
-      .filter((row) => row.offer && row.offer.donor && row.association)
-      .map((row) => this.mapDetails(row));
+    const details = data.filter((row) => row.offer).map((row) => this.mapDetails(row));
 
     if (!includeContacts) {
       this.details.set(details);
@@ -137,20 +135,22 @@ export class ReservationService {
 
   private mapDetails(row: ReservationDetailsRow): ReservationDetails {
     const offer = row.offer!;
-    const donor = offer.donor!;
-    const association = row.association!;
-    const publicUser = (profile: PublicProfileRow): PublicUser => ({
-      id: profile.id,
-      name: profile.name ?? '',
-      city: profile.city ?? '',
-      businessType: profile.business_type ?? '',
-      role: profile.role,
+    const publicUser = (
+      profile: PublicProfileRow | null,
+      id: string,
+      role: PublicUser['role'],
+    ): PublicUser => ({
+      id: profile?.id ?? id,
+      name: profile?.name ?? (role === 'donor' ? 'Donateur' : 'Association'),
+      city: profile?.city ?? '',
+      businessType: profile?.business_type ?? '',
+      role: profile?.role ?? role,
     });
     return {
       ...mapReservation(row),
       offer: mapOffer(offer),
-      donor: publicUser(donor),
-      association: publicUser(association),
+      donor: publicUser(offer.donor ?? null, offer.donor_id, 'donor'),
+      association: publicUser(row.association, row.association_id, 'association'),
     };
   }
 

@@ -1,0 +1,4 @@
+project_id = "rescue-food-v3"
+
+[functions.create-demo-accounts]
+verify_jwt = true

@@ -37,6 +37,16 @@ export const routes: Routes = [
     title: 'Inscription – Food Rescue',
     loadComponent: () => import('./features/auth/register.component').then((m) => m.RegisterComponent),
   },
+  {
+    path: 'forgot-password',
+    title: 'Mot de passe oublié – Food Rescue',
+    loadComponent: () => import('./features/auth/forgot-password.component').then((m) => m.ForgotPasswordComponent),
+  },
+  {
+    path: 'reset-password',
+    title: 'Nouveau mot de passe – Food Rescue',
+    loadComponent: () => import('./features/auth/reset-password.component').then((m) => m.ResetPasswordComponent),
+  },
 
   // ----- Donor space -----
   {
