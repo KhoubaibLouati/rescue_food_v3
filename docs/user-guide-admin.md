@@ -4,8 +4,7 @@ The administrator watches the platform, manages accounts and removes inappropria
 
 ## 1. Getting an admin account
 Admin accounts **cannot be created from the sign-up page**. This is on purpose, so nobody can give himself admin rights.
-- **With the current fake data:** use the demo account `admin@rescuefood.tn` / `admin123`.
-- **With the real database (Supabase):** the person signs up normally, then a developer changes the `role` of his profile to `admin` directly in the database.
+- Create the account through the normal sign-up flow, then have a trusted project administrator assign `role = 'admin'` to its profile in Supabase. Never put a service-role key in the Angular app.
 
 After login you land in **Administration**.
 
@@ -32,5 +31,5 @@ Offers that are expired, closed or sold out are labelled as such. You do not nee
 - Check the *demandes en attente* counter regularly: many old pending requests may mean a donor is not answering.
 - Before deactivating an account that has pending reservations, contact the person if you can.
 
-## Fake-data mode
-While the site uses fake data, the footer has **Réinitialiser les données de démo**: it restores the starting data for every demo account. Remove it before real users arrive.
+## Data access
+This guide uses real Supabase data. Account access, offer moderation, and reservation visibility depend on the project's Row Level Security policies and database functions. If a table does not load, check its policies and grants in Supabase; do not broaden access by exposing private profile fields.

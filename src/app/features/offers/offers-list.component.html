@@ -41,6 +41,10 @@
     </div>
   </div>
 
+  @if (loadError()) {
+    <p class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{{ loadError() }}</p>
+  }
+
   <div class="mt-4 flex items-center justify-between text-sm text-slate-500">
     <p><strong class="text-slate-800">{{ filtered().length }}</strong> offre(s) trouvée(s)</p>
     @if (hasFilters()) {

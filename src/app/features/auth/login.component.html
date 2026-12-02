@@ -39,16 +39,6 @@
         </p>
       </div>
 
-      <!-- Demo helper (fake data only) -->
-      <div class="mt-4 rounded-2xl border border-dashed border-sun-400 bg-sun-50 p-4 text-sm">
-        <p class="font-semibold text-sun-600">Mode démonstration</p>
-        <p class="text-slate-600">Cliquez pour remplir le formulaire avec un compte d’essai :</p>
-        <div class="mt-2 flex flex-wrap gap-2">
-          @for (account of demoAccounts; track account.email) {
-          <button type="button" class="btn btn-outline btn-sm" (click)="fillDemo(account)">{{ account.label }}</button>
-          }
-        </div>
-      </div>
     </div>
   </div>
 </div>

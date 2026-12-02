@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -25,7 +25,7 @@ import { TimeLeftPipe } from '../../shared/pipes/time-left.pipe';
   ],
   templateUrl: './offer-detail.component.html',
 })
-export class OfferDetailComponent {
+export class OfferDetailComponent implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private auth = inject(AuthService);
@@ -38,6 +38,8 @@ export class OfferDetailComponent {
 
   protected readonly user = this.auth.currentUser;
   protected readonly error = signal('');
+  protected readonly loadError = signal('');
+  protected readonly loading = signal(true);
 
   protected readonly offer = computed(() => this.offers.getById(this.id()));
   protected readonly state = computed(() => {
@@ -61,14 +63,32 @@ export class OfferDetailComponent {
     message: [''],
   });
 
-  protected submit(): void {
+  async ngOnInit(): Promise<void> {
+    try {
+      await this.offers.loadById(this.id());
+    } catch (error) {
+      this.loadError.set(error instanceof Error ? error.message : 'Impossible de charger cette offre.');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  protected async submit(): Promise<void> {
     const offer = this.offer();
     const user = this.user();
     if (!offer || !user) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
 
     const { quantity, message } = this.form.getRawValue();
+    if (quantity > offer.availableQuantity) {
+      this.error.set(`Il ne reste que ${offer.availableQuantity} portions.`);
+      return;
+    }
     // The same rule will exist in the database (see README): never trust the screen alone.
-    const result = this.reservations.reserve(offer.id, user, Number(quantity), message);
+    const result = await this.reservations.reserve(offer.id, user, Number(quantity), message);
     if (!result.ok) {
       this.error.set(result.error ?? 'Réservation impossible.');
       return;

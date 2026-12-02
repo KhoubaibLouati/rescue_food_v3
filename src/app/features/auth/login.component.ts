@@ -23,24 +23,13 @@ export class LoginComponent {
     password: ['', Validators.required],
   });
 
-  /** Accounts of the fake data, to try the site quickly. Remove them when the real backend arrives. */
-  protected readonly demoAccounts = [
-    { label: '🏪 Donateur', email: 'fournil@demo.tn', password: 'demo123' },
-    { label: '❤️ Association', email: 'sourire@demo.tn', password: 'demo123' },
-    { label: '🛡️ Admin', email: 'admin@rescuefood.tn', password: 'admin123' },
-  ];
-
-  protected fillDemo(account: { email: string; password: string }): void {
-    this.form.setValue({ email: account.email, password: account.password });
-  }
-
-  protected submit(): void {
+  protected async submit(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
     const { email, password } = this.form.getRawValue();
-    const result = this.auth.login(email, password);
+    const result = await this.auth.login(email, password);
     if (!result.ok) {
       this.error.set(result.error ?? 'Connexion impossible.');
       return;

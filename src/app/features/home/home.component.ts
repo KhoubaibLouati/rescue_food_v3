@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { OfferService } from '../../core/services/offer.service';
@@ -13,16 +13,27 @@ import { PageBackgroundComponent } from '../../shared/components/page-background
   imports: [RouterLink, OfferCardComponent, StatCardComponent, PageBackgroundComponent],
   templateUrl: './home.component.html',
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit {
   private auth = inject(AuthService);
   private offers = inject(OfferService);
   protected readonly preferences = inject(PreferencesService);
 
-  protected readonly stats = inject(StatsService).stats;
+  private readonly statsService = inject(StatsService);
+  protected readonly stats = this.statsService.stats;
+  protected readonly statsError = this.statsService.error;
+  protected readonly loadError = signal('');
   protected readonly isLoggedIn = this.auth.isLoggedIn;
   protected readonly spaceLink = computed(() => this.auth.homeRoute(this.auth.role()));
   /** The three offers that expire first. */
   protected readonly featured = computed(() => this.offers.publicOffers().slice(0, 3));
+
+  async ngOnInit(): Promise<void> {
+    try {
+      await Promise.all([this.offers.loadPublic(), this.statsService.refresh()]);
+    } catch (error) {
+      this.loadError.set(error instanceof Error ? error.message : 'Impossible de charger la page.');
+    }
+  }
 
   protected readonly steps = computed(() =>
     this.preferences.language() === 'fr'

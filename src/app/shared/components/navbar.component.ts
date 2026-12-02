@@ -40,8 +40,12 @@ export class NavbarComponent {
     this.preferences.toggleTheme();
   }
 
-  protected logout(): void {
-    this.auth.logout();
+  protected async logout(): Promise<void> {
+    const result = await this.auth.logout();
+    if (!result.ok) {
+      this.toast.error(result.error ?? 'Déconnexion impossible.');
+      return;
+    }
     this.closeMenu();
     this.toast.success('Vous êtes déconnecté.');
     this.router.navigateByUrl('/');

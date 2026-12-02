@@ -1,9 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ActionResult, failure, success } from '../models/action-result.model';
 import { SignUpRole, User, UserRole } from '../models/user.model';
-import { MockDbService } from './mock-db.service';
-
-const SESSION_KEY = 'rescue-food-session-v1';
+import { ProfileRow, mapProfile } from '../utils/supabase-mappers';
+import { SupabaseService } from './supabase.service';
 
 export interface RegisterData {
   role: SignUpRole;
@@ -21,52 +20,95 @@ export type ProfileData = Pick<User, 'name' | 'phone' | 'address' | 'city' | 'bu
 /** Login, sign up, logout and "who is connected?". */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private db = inject(MockDbService);
-  private sessionUserId = signal<string | null>(this.readSession());
+  private readonly supabase = inject(SupabaseService).client;
+  private profileRequest = 0;
+  private readonly profileColumns = 'id,email,role,name,phone,address,city,business_type,active,created_at';
 
-  /** The connected user (null if nobody, or if an admin deactivated the account). */
-  readonly currentUser = computed(
-    () => this.db.users().find((u) => u.id === this.sessionUserId() && u.active) ?? null,
-  );
+  readonly currentUser = signal<User | null>(null);
+  readonly authError = signal('');
+  readonly ready: Promise<void>;
+
   readonly isLoggedIn = computed(() => this.currentUser() !== null);
   readonly role = computed<UserRole | null>(() => this.currentUser()?.role ?? null);
 
-  login(email: string, password: string): ActionResult {
-    const user = this.db.users().find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
-    if (!user || user.password !== password) return failure('Email ou mot de passe incorrect.');
-    if (!user.active) return failure('Ce compte a été désactivé. Contactez l’administration.');
-    this.setSession(user.id);
-    return success(user.id);
+  constructor() {
+    this.supabase.auth.onAuthStateChange((_event, session) => {
+      queueMicrotask(() => void this.loadProfile(session?.user.id ?? null));
+    });
+    this.ready = this.restoreSession();
   }
 
-  /** Sign up. Only donors and associations: admins are created by hand in the database. */
-  register(data: RegisterData): ActionResult {
-    const email = data.email.trim().toLowerCase();
-    if (data.role !== 'donor' && data.role !== 'association') return failure('Type de compte invalide.');
-    if (this.db.users().some((u) => u.email.toLowerCase() === email)) {
-      return failure('Un compte existe déjà avec cet email.');
+  async login(email: string, password: string): Promise<ActionResult> {
+    const { data, error } = await this.supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+    if (error) return failure(error.message);
+    if (!data.user) return failure('Connexion impossible.');
+
+    const user = await this.loadProfile(data.user.id);
+    if (!user) {
+      await this.supabase.auth.signOut();
+      return failure(this.authError() || 'Profil introuvable.');
     }
-    const user: User = {
-      ...data,
-      id: this.db.newId('u'),
-      email,
-      name: data.name.trim(),
-      active: true,
-      createdAt: new Date().toISOString(),
-    };
-    this.db.users.update((list) => [...list, user]);
-    this.setSession(user.id);
+    if (!user.active) {
+      await this.supabase.auth.signOut();
+      return failure('Ce compte a été désactivé. Contactez l’administration.');
+    }
     return success(user.id);
   }
 
-  logout(): void {
-    this.setSession(null);
+  /** Sign up. Only donors and associations: admins are assigned manually. */
+  async register(data: RegisterData): Promise<ActionResult> {
+    if (data.role !== 'donor' && data.role !== 'association') return failure('Type de compte invalide.');
+
+    const { data: result, error } = await this.supabase.auth.signUp({
+      email: data.email.trim().toLowerCase(),
+      password: data.password,
+      options: {
+        data: {
+          role: data.role,
+          name: data.name.trim(),
+          phone: data.phone.trim(),
+          address: data.address.trim(),
+          city: data.city.trim(),
+          business_type: data.businessType.trim(),
+        },
+      },
+    });
+    if (error) return failure(error.message);
+    if (!result.user) return failure('Inscription impossible.');
+    if (result.session && !(await this.loadProfile(result.user.id))) {
+      return failure(this.authError() || 'Profil introuvable après inscription.');
+    }
+    return success(result.user.id);
   }
 
-  updateProfile(data: ProfileData): ActionResult {
+  async logout(): Promise<ActionResult> {
+    const { error } = await this.supabase.auth.signOut();
+    if (error) return failure(error.message);
+    this.currentUser.set(null);
+    return success();
+  }
+
+  async updateProfile(data: ProfileData): Promise<ActionResult> {
     const user = this.currentUser();
     if (!user) return failure('Vous devez être connecté.');
-    this.db.users.update((list) => list.map((u) => (u.id === user.id ? { ...u, ...data } : u)));
+    const { data: profile, error } = await this.supabase
+      .from('profiles')
+      .update({
+        name: data.name.trim(),
+        phone: data.phone.trim(),
+        address: data.address.trim(),
+        city: data.city.trim(),
+        business_type: data.businessType.trim(),
+      })
+      .eq('id', user.id)
+      .select(this.profileColumns)
+      .single()
+      .returns<ProfileRow>();
+    if (error) return failure(error.message);
+    this.currentUser.set(mapProfile(profile));
     return success();
   }
 
@@ -84,21 +126,43 @@ export class AuthService {
     }
   }
 
-  private setSession(userId: string | null): void {
-    this.sessionUserId.set(userId);
-    try {
-      if (userId) localStorage.setItem(SESSION_KEY, userId);
-      else localStorage.removeItem(SESSION_KEY);
-    } catch {
-      /* storage blocked: the session just lasts until the page is closed */
+  private async restoreSession(): Promise<void> {
+    const { data, error } = await this.supabase.auth.getSession();
+    if (error) {
+      this.authError.set(error.message);
+      return;
     }
+    await this.loadProfile(data.session?.user.id ?? null);
   }
 
-  private readSession(): string | null {
-    try {
-      return localStorage.getItem(SESSION_KEY);
-    } catch {
+  private async loadProfile(userId: string | null): Promise<User | null> {
+    const request = ++this.profileRequest;
+    this.authError.set('');
+    if (!userId) {
+      this.currentUser.set(null);
       return null;
     }
+
+    const { data, error } = await this.supabase
+      .from('profiles')
+      .select(this.profileColumns)
+      .eq('id', userId)
+      .maybeSingle()
+      .returns<ProfileRow | null>();
+    if (request !== this.profileRequest) return this.currentUser();
+    if (error) {
+      this.authError.set(error.message);
+      this.currentUser.set(null);
+      return null;
+    }
+    if (!data) {
+      this.authError.set('Profil introuvable.');
+      this.currentUser.set(null);
+      return null;
+    }
+
+    const user = mapProfile(data);
+    this.currentUser.set(user.active ? user : null);
+    return user;
   }
 }

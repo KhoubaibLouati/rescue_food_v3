@@ -45,14 +45,19 @@ export class RegisterComponent implements OnInit {
     }
   }
 
-  protected submit(): void {
+  protected async submit(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    const result = this.auth.register(this.form.getRawValue());
+    const result = await this.auth.register(this.form.getRawValue());
     if (!result.ok) {
       this.error.set(result.error ?? 'Inscription impossible.');
+      return;
+    }
+    if (!this.auth.currentUser()) {
+      this.toast.success('Compte créé. Vérifiez votre email avant de vous connecter.');
+      this.router.navigateByUrl('/login');
       return;
     }
     this.toast.success('Compte créé, bienvenue sur Food Rescue !');

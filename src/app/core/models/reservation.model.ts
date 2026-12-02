@@ -1,5 +1,5 @@
 import { Offer } from './offer.model';
-import { PublicUser } from './user.model';
+import { ContactInfo, PublicUser } from './user.model';
 
 /**
  * pending   = the association asked, the donor has not answered yet
@@ -26,4 +26,5 @@ export interface ReservationDetails extends Reservation {
   offer: Offer;
   donor: PublicUser;
   association: PublicUser;
+  contactInfo?: ContactInfo;
 }

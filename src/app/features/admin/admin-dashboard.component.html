@@ -1,5 +1,11 @@
 <app-page-background image="images/repo_bakcground.jpg">
 <div class="container-page py-10">
+  @if (loadError()) {
+    <p class="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{{ loadError() }}</p>
+  }
+  @if (statsError()) {
+    <p class="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800" role="alert">{{ statsError() }}</p>
+  }
   <h1 class="text-3xl font-bold text-slate-900">Administration</h1>
   <p class="text-slate-500">Suivi de la plateforme, utilisateurs et modération.</p>
 
@@ -18,13 +24,15 @@
   <!-- ===== Overview ===== -->
   @if (tab() === 'overview') {
     <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <app-stat-card emoji="🍽️" [value]="stats().mealsSaved" label="repas sauvés" />
-      <app-stat-card emoji="🤝" [value]="stats().donations" label="dons réalisés" />
-      <app-stat-card emoji="📦" [value]="stats().activeOffers" label="offres actives" />
-      <app-stat-card emoji="⏳" [value]="stats().pendingReservations" label="demandes en attente" />
-      <app-stat-card emoji="🏪" [value]="stats().donors" label="donateurs" />
-      <app-stat-card emoji="❤️" [value]="stats().associations" label="associations" />
-      <app-stat-card emoji="🗂️" [value]="stats().totalOffers" label="offres publiées (total)" />
+      @if (stats(); as stats) {
+        <app-stat-card emoji="🍽️" [value]="stats.mealsSaved" label="repas sauvés" />
+        <app-stat-card emoji="🤝" [value]="stats.donations" label="dons réalisés" />
+        <app-stat-card emoji="📦" [value]="stats.activeOffers" label="offres actives" />
+        <app-stat-card emoji="⏳" [value]="stats.pendingReservations" label="demandes en attente" />
+        <app-stat-card emoji="🏪" [value]="stats.donors" label="donateurs" />
+        <app-stat-card emoji="❤️" [value]="stats.associations" label="associations" />
+        <app-stat-card emoji="🗂️" [value]="stats.totalOffers" label="offres publiées (total)" />
+      }
     </div>
 
     <h2 class="mt-10 text-xl font-bold text-slate-900">Dernières réservations</h2>
