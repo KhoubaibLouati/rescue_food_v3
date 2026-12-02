@@ -2,7 +2,7 @@
 
 Anti-food-waste web platform. **Donors** (bakeries, restaurants, shops) publish their surplus food, **associations** reserve it, and the food is collected instead of thrown away.
 
-> **Current state: front-end only, with FAKE data.** There is no real database yet. Everything is saved in the browser (localStorage), so you can try every feature. The fake database lives in **one place** (`core/services/mock-db.service.ts`) and is designed to be replaced by Supabase later (see [Moving to Supabase](#moving-to-supabase)).
+> **Current state: connected to Supabase.** Authentication, profiles, offers, reservations, and admin actions use the Supabase project configured in `src/environments/environment.ts`. Database access is asynchronous and must be protected by the project's Row Level Security policies and database functions.
 
 ---
 
@@ -35,8 +35,7 @@ Donor publishes an offer ─▶ Association asks for a quantity ─▶ Donor con
 | **Angular Router** (lazy loaded pages, functional guards) | Navigation + role protection |
 | **Reactive Forms** | Forms with validation |
 | **Tailwind CSS 4** | Styling with utility classes. Colors are defined once in `src/styles.css` |
-| **localStorage** (temporary) | Saves the fake database in the browser |
-| **Supabase** (planned) | Real auth, database, image storage |
+| **Supabase** | Authentication and PostgreSQL data; the browser uses the publishable key |
 | **Vercel** | Hosting (`vercel.json` is included) |
 
 ## 4. Project structure
@@ -49,10 +48,9 @@ src/app/
 │
 ├── core/                   The "brain" of the app. No screens here.
 │   ├── models/             TypeScript types: User, Offer, Reservation, ActionResult
-│   ├── data/mock-data.ts   The fake data (users, offers, reservations)
 │   ├── services/           Business logic (one service per topic)
-│   │   ├── mock-db.service.ts      The fake database (3 lists + localStorage)  ← replaced by Supabase later
 │   │   ├── auth.service.ts         Login, sign up, logout, current user
+│   │   ├── supabase.service.ts     Shared Supabase client
 │   │   ├── offer.service.ts        Offers: list, create, edit, close, delete, hide
 │   │   ├── reservation.service.ts  Reserve, confirm, refuse, cancel, collect, contact privacy
 │   │   ├── user.service.ts         Admin: activate / deactivate accounts
@@ -79,9 +77,9 @@ src/app/
 
 **Reading tip:** to understand a feature, open its page in `features/` (`.ts` = logic, `.html` = what you see), then follow the service it calls in `core/services/`.
 
-## 5. Data (what Supabase tables will look like)
+## 5. Supabase data
 
-Defined in `core/models/`. Each model becomes one table.
+The Angular models map to these existing database tables:
 
 **`users` → `profiles`**: `id`, `email`, `role` (`donor` | `association` | `admin`), `name`, `phone`, `address`, `city`, `businessType`, `active`, `createdAt`
 (the fake `password` field disappears: Supabase Auth handles passwords)
@@ -96,36 +94,25 @@ Defined in `core/models/`. Each model becomes one table.
 
 | Rule | Where |
 |---|---|
-| An offer is public only while open, not expired and quantity > 0 | `offer.utils.ts → isAvailable()` and `OfferService.publicOffers` |
-| Quantity is taken **immediately** when an association asks | `ReservationService.reserve()` |
-| An association cannot reserve more than what is left | `ReservationService.reserve()` (+ max in the form) |
-| Refused or cancelled reservation gives the quantity back | `ReservationService.refuse()` / `cancel()` → `giveBack()` |
-| Only the donor who owns the offer can edit, close, delete, confirm, refuse | `OfferService` / `ReservationService` (they receive the donor id and compare) |
-| Cannot lower the total below what is already reserved | `OfferService.update()` |
-| An offer with reservations cannot be deleted (close it instead) | `OfferService.remove()` |
-| Phone + address are shared only after confirmation | `ReservationService.contactFor()`; `ReservationDetails` never contains a phone |
-| Nobody can sign up as admin | `AuthService.register()` and the sign-up page only offers two roles |
-| Expired offers: "archived" = filtered out by date (no scheduled job) | `isExpired()` / `publicOffers` |
-| Deactivated accounts cannot log in and their offers disappear | `AuthService.login()`, `OfferService.publicOffers` |
-| Pages are protected by role | `app.routes.ts` + `core/guards/auth.guard.ts` |
+| Public offers are open, not expired, and have stock | `OfferService.loadPublic()` and `offer.utils.ts` |
+| Reservation stock changes are atomic | `reserve_offer`, `refuse_reservation`, and `cancel_reservation` database functions |
+| Only authorized roles can access or modify records | Supabase Row Level Security (must be enabled and configured) |
+| Phone and address are shared after confirmation | `reservation_contact` database function |
+| Nobody can sign up as admin | `AuthService.register()` and the sign-up page |
+| Deactivated accounts cannot log in | `AuthService.login()` and the profile `active` flag |
+| Pages are protected by role | `app.routes.ts` and `core/guards/auth.guard.ts`; database RLS remains authoritative |
 
 > ⚠️ Guards and checks in Angular only protect the **screen**. With Supabase, the same rules must be repeated in the database (Row Level Security + functions), because anyone can call the API directly.
 
 ## 7. Authentication and guards
 
-- `AuthService` keeps the connected user in a **signal** (`currentUser`). The user id is saved in localStorage so you stay logged in after a refresh.
+- `AuthService` keeps the connected profile in a **signal** (`currentUser`). Supabase Auth restores the persisted session after a refresh.
 - `authGuard`: must be logged in. `roleGuard('donor')`: must have that role (otherwise redirected to his own space, or to login). `guestGuard`: login/sign-up pages are for visitors only.
-- Demo accounts (also shown as buttons on the login page):
-
-| Role | Email | Password |
-|---|---|---|
-| Donor | `fournil@demo.tn` | `demo123` |
-| Association | `sourire@demo.tn` | `demo123` |
-| Admin | `admin@rescuefood.tn` | `admin123` |
+- Admin accounts cannot self-register. Create the Auth user, then assign `role = 'admin'` to its profile using a trusted Supabase admin workflow; do not expose a service-role key in the Angular app.
 
 ## 8. Images and Google Maps
 
-- **Images:** for now the donor pastes an image **link** (the fake data uses Unsplash photos). If a link is empty or broken, `offer-image.component.ts` shows a colorful emoji instead. Real upload will use Supabase Storage.
+- **Images:** the donor pastes an image link. If a link is empty or broken, `offer-image.component.ts` shows a colorful emoji instead. Uploads can be added later with Supabase Storage.
 - **Map:** no API key. The donor pastes a Google Maps link; the offer page shows a "Voir sur la carte" button that opens it in a new tab. Only `http(s)` links are accepted.
 
 ## 9. Run it on your computer
@@ -133,33 +120,26 @@ Defined in `core/models/`. Each model becomes one table.
 Requirements: Node.js 20 or 22 and npm.
 
 ```bash
-git clone https://github.com/KhoubaibLouati/rescue_food.git
-cd rescue_food
+git clone https://github.com/KhoubaibLouati/rescue_food_v3.git
+cd rescue_food_v3
 npm install        # downloads ~300-500 MB of dependencies, once
 npm start          # opens http://localhost:4200
 ```
 
 Other commands: `npm run build` (production build in `dist/`).
 
-To reset the fake data: click **"Réinitialiser les données de démo"** in the footer (or clear localStorage).
+Before starting, configure `supabaseUrl` and the browser-safe publishable key in `src/environments/environment.ts`. Never put a Supabase `service_role` key in frontend code.
 
 ## 10. Deploy on Vercel
 
 1. Push the project to GitHub.
 2. On vercel.com: **Add New → Project →** import the repository. Vercel detects Angular.
 3. `vercel.json` already sets the output folder (`dist/rescue-food-app/browser`) and redirects every address to `index.html` (needed so refreshing `/offers/o-1` works).
-4. Click **Deploy**. Later, add the Supabase keys in **Settings → Environment Variables**.
+4. Ensure the build uses the correct Supabase project configuration, then click **Deploy**.
 
-## Moving to Supabase
+## Supabase requirements
 
-The screens never touch the fake database directly: they call services. To switch:
-
-1. Create the tables from section 5, with Row Level Security on each.
-2. Write three Postgres functions and call them with `supabase.rpc(...)`:
-   `reserve_offer` (lock the offer row, check deadline + quantity, subtract, create the reservation: one atomic step), `refuse_reservation` and `cancel_reservation` (give the quantity back).
-3. Use a database **view** (or RLS policy) so phone/address are returned only for `confirmed` / `collected` reservations.
-4. Make admin accounts by hand: sign up normally, then set `role = 'admin'` in the `profiles` table; RLS must stop users from changing their own role.
-5. Rewrite the **inside** of the services (`auth`, `offer`, `reservation`, `user`, `stats`) to use Supabase, and delete `mock-db.service.ts` and `data/mock-data.ts`. Methods will become `async` (return `Promise`), so the screens add `await`.
+The configured project must contain the `profiles`, `offers`, and `reservations` tables, the required triggers and functions (`handle_new_user`, `my_role`, `is_admin`, `reserve_offer`, `refuse_reservation`, `cancel_reservation`, and `reservation_contact`), and RLS policies for every operation. Reservation functions must validate roles and permissions server-side. The Angular client calls these functions and reads/writes tables; it is not a substitute for database authorization.
 
 ## Ideas for next steps
 

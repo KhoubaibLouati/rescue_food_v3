@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ActionResult } from '../../core/models/action-result.model';
 import { Offer } from '../../core/models/offer.model';
@@ -28,13 +28,14 @@ import { PageBackgroundComponent } from '../../shared/components/page-background
   ],
   templateUrl: './donor-dashboard.component.html',
 })
-export class DonorDashboardComponent {
+export class DonorDashboardComponent implements OnInit {
   private auth = inject(AuthService);
   private offerService = inject(OfferService);
   private reservationService = inject(ReservationService);
   private toast = inject(ToastService);
 
   protected readonly user = this.auth.currentUser;
+  protected readonly loadError = signal('');
 
   protected readonly myOffers = computed(() => this.offerService.byDonor(this.user()!.id));
   private readonly myReservations = computed(() => this.reservationService.forDonor(this.user()!.id));
@@ -53,36 +54,49 @@ export class DonorDashboardComponent {
     collected: this.myReservations().filter((r) => r.status === 'collected').length,
   }));
 
+  async ngOnInit(): Promise<void> {
+    const donor = this.user();
+    if (!donor) return;
+    try {
+      await Promise.all([
+        this.offerService.loadByDonor(donor.id),
+        this.reservationService.loadForDonor(donor.id),
+      ]);
+    } catch (error) {
+      this.loadError.set(error instanceof Error ? error.message : 'Impossible de charger votre espace.');
+    }
+  }
+
   protected stateOf(offer: Offer) {
     return offerState(offer);
   }
 
   // ----- Reservation actions -----
-  protected confirm(id: string): void {
-    this.notify(this.reservationService.confirm(id, this.user()!.id), 'Réservation confirmée. Les coordonnées sont partagées.');
+  protected async confirm(id: string): Promise<void> {
+    this.notify(await this.reservationService.confirm(id, this.user()!.id), 'Réservation confirmée. Les coordonnées sont partagées.');
   }
 
-  protected refuse(id: string): void {
+  protected async refuse(id: string): Promise<void> {
     if (!confirm('Refuser cette demande ?')) return;
-    this.notify(this.reservationService.refuse(id, this.user()!.id), 'Demande refusée. La quantité est remise en stock.');
+    this.notify(await this.reservationService.refuse(id, this.user()!.id), 'Demande refusée. La quantité est remise en stock.');
   }
 
-  protected collected(id: string): void {
-    this.notify(this.reservationService.markCollected(id, this.user()!.id), 'Retrait confirmé. Merci pour ce don !');
+  protected async collected(id: string): Promise<void> {
+    this.notify(await this.reservationService.markCollected(id, this.user()!.id), 'Retrait confirmé. Merci pour ce don !');
   }
 
   // ----- Offer actions -----
-  protected toggleClosed(offer: Offer): void {
+  protected async toggleClosed(offer: Offer): Promise<void> {
     const closing = offer.status === 'open';
     this.notify(
-      this.offerService.setClosed(offer.id, this.user()!.id, closing),
+      await this.offerService.setClosed(offer.id, this.user()!.id, closing),
       closing ? 'Offre clôturée.' : 'Offre rouverte.',
     );
   }
 
-  protected remove(offer: Offer): void {
+  protected async remove(offer: Offer): Promise<void> {
     if (!confirm(`Supprimer l’offre « ${offer.title} » ?`)) return;
-    this.notify(this.offerService.remove(offer.id, this.user()!.id), 'Offre supprimée.');
+    this.notify(await this.offerService.remove(offer.id, this.user()!.id), 'Offre supprimée.');
   }
 
   private notify(result: ActionResult, successMessage: string): void {

@@ -26,12 +26,12 @@ export class ProfileComponent {
     address: [this.user()?.address ?? '', Validators.required],
   });
 
-  protected save(): void {
+  protected async save(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    const result = this.auth.updateProfile(this.form.getRawValue());
+    const result = await this.auth.updateProfile(this.form.getRawValue());
     if (result.ok) this.toast.success('Profil mis à jour.');
     else this.toast.error(result.error ?? 'Modification impossible.');
   }

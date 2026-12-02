@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { OfferCategory } from '../../core/models/offer.model';
 import { OfferService } from '../../core/services/offer.service';
@@ -13,7 +13,7 @@ import { PageBackgroundComponent } from '../../shared/components/page-background
   imports: [FormsModule, OfferCardComponent, EmptyStateComponent, PageBackgroundComponent],
   templateUrl: './offers-list.component.html',
 })
-export class OffersListComponent {
+export class OffersListComponent implements OnInit {
   private offers = inject(OfferService);
   protected readonly preferences = inject(PreferencesService);
 
@@ -23,6 +23,15 @@ export class OffersListComponent {
   protected readonly city = signal('');
 
   protected readonly categories = CATEGORY_LIST;
+  protected readonly loadError = signal('');
+
+  async ngOnInit(): Promise<void> {
+    try {
+      await this.offers.loadPublic();
+    } catch (error) {
+      this.loadError.set(error instanceof Error ? error.message : 'Impossible de charger les offres.');
+    }
+  }
 
   /** Cities that have at least one available offer. */
   protected readonly cities = computed(() =>

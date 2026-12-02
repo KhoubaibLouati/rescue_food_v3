@@ -38,11 +38,16 @@
 
 <!-- ===== Numbers ===== -->
 <section class="container-page mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <app-stat-card emoji="🍽️" [value]="stats().mealsSaved" [label]="preferences.language() === 'fr' ? 'repas sauvés' : 'meals saved'" />
-  <app-stat-card emoji="🤝" [value]="stats().donations" [label]="preferences.language() === 'fr' ? 'dons réalisés' : 'donations made'" />
-  <app-stat-card emoji="🏪" [value]="stats().donors" [label]="preferences.language() === 'fr' ? 'donateurs inscrits' : 'registered donors'" />
-  <app-stat-card emoji="❤️" [value]="stats().associations" [label]="preferences.language() === 'fr' ? 'associations inscrites' : 'registered associations'" />
+  @if (stats(); as stats) {
+    <app-stat-card emoji="🍽️" [value]="stats.mealsSaved" [label]="preferences.language() === 'fr' ? 'repas sauvés' : 'meals saved'" />
+    <app-stat-card emoji="🤝" [value]="stats.donations" [label]="preferences.language() === 'fr' ? 'dons réalisés' : 'donations made'" />
+    <app-stat-card emoji="🏪" [value]="stats.donors" [label]="preferences.language() === 'fr' ? 'donateurs inscrits' : 'registered donors'" />
+    <app-stat-card emoji="❤️" [value]="stats.associations" [label]="preferences.language() === 'fr' ? 'associations inscrites' : 'registered associations'" />
+  }
 </section>
+@if (statsError()) {
+  <p class="container-page mt-2 text-sm text-amber-700">{{ statsError() }}</p>
+}
 
 <!-- ===== How it works ===== -->
 <section class="container-page py-16">
@@ -76,6 +81,9 @@
       <p class="text-slate-500">Aucune offre disponible pour le moment.</p>
     }
   </div>
+  @if (loadError()) {
+    <p class="mt-4 text-sm text-red-700" role="alert">{{ loadError() }}</p>
+  }
 </section>
 
 <!-- ===== Who is it for ===== -->

@@ -40,6 +40,8 @@ export class OfferFormComponent implements OnInit {
 
   protected readonly categories = CATEGORY_LIST;
   protected readonly error = signal('');
+  protected readonly loadError = signal('');
+  protected readonly loading = signal(false);
   protected readonly notFound = signal(false);
   protected readonly isEdit = computed(() => !!this.id());
 
@@ -54,15 +56,22 @@ export class OfferFormComponent implements OnInit {
     city: [this.auth.currentUser()?.city ?? '', Validators.required],
   });
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     const id = this.id();
     if (!id) return;
-    const offer = this.offers.getById(id);
-    if (!offer || offer.donorId !== this.auth.currentUser()?.id) {
-      this.notFound.set(true);
-      return;
+    this.loading.set(true);
+    try {
+      const offer = await this.offers.loadById(id);
+      if (!offer || offer.donorId !== this.auth.currentUser()?.id) {
+        this.notFound.set(true);
+        return;
+      }
+      this.form.patchValue({ ...offer, pickupDeadline: toDatetimeLocal(offer.pickupDeadline) });
+    } catch (error) {
+      this.loadError.set(error instanceof Error ? error.message : 'Impossible de charger cette offre.');
+    } finally {
+      this.loading.set(false);
     }
-    this.form.patchValue({ ...offer, pickupDeadline: toDatetimeLocal(offer.pickupDeadline) });
   }
 
   protected showError(name: keyof typeof this.form.controls): boolean {
@@ -70,7 +79,7 @@ export class OfferFormComponent implements OnInit {
     return control.touched && control.invalid;
   }
 
-  protected submit(): void {
+  protected async submit(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -88,7 +97,9 @@ export class OfferFormComponent implements OnInit {
     };
 
     const id = this.id();
-    const result = id ? this.offers.update(id, donor.id, data) : this.offers.create(donor.id, data);
+    const result = id
+      ? await this.offers.update(id, donor.id, data)
+      : await this.offers.create(donor.id, data);
     if (!result.ok) {
       this.error.set(result.error ?? 'Enregistrement impossible.');
       return;

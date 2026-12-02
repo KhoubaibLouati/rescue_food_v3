@@ -1,7 +1,12 @@
 <div class="container-page py-10">
   <a routerLink="/offers" class="text-sm font-semibold text-brand-700 hover:underline">← Retour aux offres</a>
 
-  @if (visibleOffer(); as offer) {
+  @if (loading()) {
+    <p class="mt-6 text-slate-500">Chargement de l’offre…</p>
+  } @else if (loadError()) {
+    <p class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{{ loadError() }}</p>
+  } @else {
+    @if (visibleOffer(); as offer) {
     <div class="mt-4 grid gap-8 lg:grid-cols-3">
       <!-- Left: photo + description -->
       <div class="lg:col-span-2">
@@ -66,11 +71,12 @@
         </div>
       </aside>
     </div>
-  } @else {
-    <div class="mt-6">
-      <app-empty-state emoji="🍂" title="Offre introuvable" text="Elle a peut-être été supprimée.">
-        <a routerLink="/offers" class="btn btn-primary">Voir les offres</a>
-      </app-empty-state>
-    </div>
+    } @else {
+      <div class="mt-6">
+        <app-empty-state emoji="🍂" title="Offre introuvable" text="Elle a peut-être été supprimée.">
+          <a routerLink="/offers" class="btn btn-primary">Voir les offres</a>
+        </app-empty-state>
+      </div>
+    }
   }
 </div>

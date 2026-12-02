@@ -1,5 +1,8 @@
 <app-page-background image="images/repo_bakcground.jpg">
 <div class="container-page py-10">
+  @if (loadError()) {
+    <p class="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{{ loadError() }}</p>
+  }
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
       <h1 class="text-3xl font-bold text-slate-900">Mes réservations</h1>

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ActionResult } from '../../core/models/action-result.model';
 import { Offer } from '../../core/models/offer.model';
@@ -22,13 +22,16 @@ type Tab = 'overview' | 'users' | 'offers';
   imports: [DatePipe, RouterLink, StatCardComponent, StatusBadgeComponent, PageBackgroundComponent],
   templateUrl: './admin-dashboard.component.html',
 })
-export class AdminDashboardComponent {
+export class AdminDashboardComponent implements OnInit {
   private userService = inject(UserService);
   private offerService = inject(OfferService);
   private reservationService = inject(ReservationService);
   private toast = inject(ToastService);
 
-  protected readonly stats = inject(StatsService).stats;
+  private readonly statsService = inject(StatsService);
+  protected readonly stats = this.statsService.stats;
+  protected readonly statsError = this.statsService.error;
+  protected readonly loadError = signal('');
   protected readonly roleLabels = ROLE_LABELS;
 
   protected readonly tab = signal<Tab>('overview');
@@ -43,6 +46,19 @@ export class AdminDashboardComponent {
   protected readonly offers = computed(() => this.offerService.all());
   protected readonly recentReservations = computed(() => this.reservationService.details().slice(0, 6));
 
+  async ngOnInit(): Promise<void> {
+    try {
+      await Promise.all([
+        this.userService.loadAll(),
+        this.offerService.loadAll(),
+        this.reservationService.loadAll(),
+        this.statsService.refresh(),
+      ]);
+    } catch (error) {
+      this.loadError.set(error instanceof Error ? error.message : 'Impossible de charger le tableau de bord.');
+    }
+  }
+
   protected stateOf(offer: Offer) {
     return offerState(offer);
   }
@@ -51,18 +67,15 @@ export class AdminDashboardComponent {
     return this.offerService.donorName(offer);
   }
 
-  protected toggleUser(user: User): void {
+  protected async toggleUser(user: User): Promise<void> {
     const deactivating = user.active;
     if (deactivating && !confirm(`Désactiver le compte « ${user.name} » ?`)) return;
-    this.notify(
-      this.userService.setActive(user.id, !user.active),
-      deactivating ? 'Compte désactivé.' : 'Compte réactivé.',
-    );
+    this.notify(await this.userService.setActive(user.id, !user.active), deactivating ? 'Compte désactivé.' : 'Compte réactivé.');
   }
 
-  protected toggleHidden(offer: Offer): void {
+  protected async toggleHidden(offer: Offer): Promise<void> {
     const hiding = offer.status !== 'hidden';
-    this.notify(this.offerService.setHidden(offer.id, hiding), hiding ? 'Offre masquée.' : 'Offre de nouveau visible.');
+    this.notify(await this.offerService.setHidden(offer.id, hiding), hiding ? 'Offre masquée.' : 'Offre de nouveau visible.');
   }
 
   private notify(result: ActionResult, successMessage: string): void {
